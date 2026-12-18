@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tlph10cu Destek Asistanı — Müşteri Kayıt Paneli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F4F7FA;
+      color: #1E293B;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    }
+    .pulse-ring {
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.45); }
+      70% { transform: scale(1); box-shadow: 0 0 0 18px rgba(13, 148, 136, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+    }
+    .shelf-highlight {
+      border-color: #0D9488 !important;
+      background-color: #F0FDFA !important;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25) !important;
+      transform: translateY(-2px);
+    }
+    .tab-scroll::-webkit-scrollbar { height: 0; }
+    .tab-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .chat-bubble {
+      max-width: 88%;
+      border-radius: 1rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="smartphone" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 truncate">Tlph10cu Destek Asistanı</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Sesli Müşteri Kayıt, Raf Rehberi & Yönetim Paneli</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="wakeWordBtn" onclick="toggleWakeWord()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
+          <i data-lucide="mic" class="w-4 h-4 text-teal-600"></i>
+          <span class="hidden md:inline" id="wakeWordLabel">Sesli Tetikleyici: Kapalı</span>
+        </button>
+        <div id="userChip" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-xs font-medium text-indigo-700">
+          <i data-lucide="user-check" class="w-4 h-4"></i>
+          <span id="userChipName"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 overflow-x-auto tab-scroll">
+      <div class="flex items-center gap-1 sm:gap-2 pb-2 pt-1 min-w-max">
+        <button data-tab="kiosk" onclick="switchTab('kiosk')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="mic-2" class="w-4 h-4"></i>
+          <span>Sesli Kayıt</span>
+        </button>
+        <button data-tab="shelves" onclick="switchTab('shelves')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>Raf Rehberi</span>
+        </button>
+        <button data-tab="campaigns" onclick="switchTab('campaigns')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Kampanyalar</span>
+        </button>
+        <button data-tab="customer" onclick="switchTab('customer')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span>Müşteri Paneli</span>
+        </button>
+        <button data-tab="admin" onclick="switchTab('admin')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Yönetici Paneli</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Info Banner -->
+  <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 mt-4">
+    <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-4 py-2.5 flex items-start gap-2.5 text-xs text-amber-900">
+      <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+      <span><strong>Etkileşimli Önizleme:</strong> Bu sürüm tarayıcıda çalışan prototiptir. Sesli tanıma (Chrome/Edge) desteklenir; cihaz rehberi kaydı <code>.vcf</code> dosyası indirmeyle, WhatsApp Business gönderimi ise mesaj önizlemesi ve <code>wa.me</code> bağlantısıyla simüle edilir.</span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+
+    <!-- TAB 1: KIOSK / SESLİ KAYIT -->
+    <section id="tab-kiosk" class="tab-panel fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Voice Conversation Flow -->
+        <div class="lg:col-span-7 glass-card p-5 sm:p-6 flex flex-col">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800">Sesli Müşteri Kayıt Paneli</h2>
+              <p class="text-xs text-slate-500">“Müşteri kayıt paneli” diyerek veya aşağıdaki butonla başlatın.</p>
+            </div>
+            <button onclick="resetVoiceFlow()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              Sıfırla
+            </button>
+          </div>
+
+          <!-- Idle Screen -->
+          <div id="kioskIdle" class="flex-1 flex flex-col items-center justify-center py-8 text-center">
+            <button id="startVoiceBtn" onclick="startVoiceRegistration()" class="w-28 h-28 rounded-full bg-teal-600 hover:bg-teal-700 text-white flex flex-col items-center justify-center shadow-lg transition pulse-ring cursor-pointer">
+              <i data-lucide="mic" class="w-9 h-9 mb-1"></i>
+              <span class="text-xs font-semibold">Başlat</span>
+            </button>
+            <h3 class="mt-6 text-base font-semibold text-slate-800">“Müşteri kayıt paneli”</h3>
+            <p class="text-sm text-slate-500 max-w-md mt-1.5">
+              Dokunarak veya üstteki sesli tetikleyiciyi açıp komut vererek yeni müşteri kaydını sesli diyalogla başlatabilirsiniz.
+            </p>
+            <div class="mt-5 flex flex-wrap justify-center gap-2">
+              <button onclick="startVoiceRegistration('teknik')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 text-xs font-medium border border-slate-200 transition">
+                Teknik Servis Kaydı
+              </button>
+              <button onclick="startVoiceRegistration('aksesuar')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-xs font-medium border border-slate-200 transition">
+                Aksesuar / Ürün Talebi
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Dialog Screen -->
+          <div id="kioskDialog" class="hidden flex-1 flex flex-col">
+            <div id="chatLog" class="flex-1 space-y-3 overflow-y-auto max-h-80 pr-1 mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200/70"></div>
+
+            <!-- Quick Reply Options -->
+            <div id="quickReplies" class="flex flex-wrap gap-2 mb-3"></div>
+
+            <!-- Input Controls -->
+            <div id="dialogInputArea" class="flex items-center gap-2">
+              <button id="micStepBtn" onclick="listenForCurrentStep()" class="shrink-0 w-11 h-11 rounded-xl bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center transition shadow-sm" title="Sesli Yanıtla">
+                <i data-lucide="mic" class="w-5 h-5"></i>
+              </button>
+              <input id="dialogTextInput" type="text" placeholder="Cevabınızı yazın veya mikrofona konuşun..." class="flex-1 h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" onkeydown="if(event.key==='Enter') submitDialogInput()" />
+              <button onclick="submitDialogInput()" class="shrink-0 h-11 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium transition">
+                Gönder
+              </button>
+            </div>
+            <p id="micStatus" class="text-xs text-slate-500 mt-2 h-4"></p>
+          </div>
+        </div>
+
+        <!-- Right: Live Form Summary & Post-Save Results -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-teal-600"></i>
+                Canlı Müşteri Formu
+              </h3>
+              <span id="formBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">Bekleniyor</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5 text-sm">
+              <div>
+                <label class="text-xs text-slate-500 block mb-0.5">Hizmet Türü</label>
+                <input id="fService" type="text" readonly class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 font-medium text-xs" placeholder="Teknik Servis / Aksesuar" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="text-xs text-slate-500 block mb-0.5">Ad Soyad</label>
+                  <input id="fName" type="text" oninput="syncFormFromInputs()" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="—" />
+                </div>
+                <div>
+                  <label class="text-xs text-slate-500 block mb-0.5">Cep Telefonu</label>
+                  <input id="fPhone" type="tel" oninput="syncFormFromInputs()" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="05XX..." />
+                </div>
+              </div>
+              <div>
+                <label class="text-xs text-slate-500 block mb-0.5">E-posta Adresi</label>
+                <input id="fEmail" type="email" oninput="syncFormFromInputs()" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="ornek@gmail.com" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-500 block mb-0.5">Telefon Modeli</label>
+                <input id="fModel" type="text" oninput="syncFormFromInputs()" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Örn: iPhone 14 Pro" />
+              </div>
+              <div>
+                <label id="fDetailLabel" class="text-xs text-slate-500 block mb-0.5">Talep / Sorun Detayı</label>
+                <textarea id="fDetail" rows="2" oninput="syncFormFromInputs()" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="—"></textarea>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                <span>Otomatik Tarih/Saat:</span>
+                <span id="liveTimestamp" class="font-medium text-slate-700"></span>
+              </div>
+            </div>
+
+            <!-- Approval Bar -->
+            <div id="approvalBanner" class="hidden mt-4 p-3 rounded-xl bg-teal-50 border border-teal-200">
+              <p class="text-xs text-teal-900 font-medium mb-2">
+                Bilgileriniz doğruysa lütfen <strong>“onaylıyorum”</strong> deyin veya aşağıdaki butona dokunun. (KVKK kapsamında iletişim izni alınmış sayılır.)
+              </p>
+              <button onclick="confirmAndSaveCustomer()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                Onaylıyorum ve Kaydet
+              </button>
+            </div>
+          </div>
+
+          <!-- Post-Save Action Output -->
+          <div id="postSaveCard" class="hidden glass-card p-5 border-teal-200 bg-teal-50/40 fade-in">
+            <h3 class="text-sm font-bold text-teal-900 flex items-center gap-2 mb-2">
+              <i data-lucide="check-check" class="w-4 h-4 text-teal-600"></i>
+              Kayıt & Otomasyon Tamamlandı
+            </h3>
+            <div id="postSaveDetails" class="space-y-2.5 text-xs text-slate-700"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RAF REHBERİ -->
+    <section id="tab-shelves" class="tab-panel hidden fade-in">
+      <div class="glass-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Mağaza Raf & Ürün Rehberi</h2>
+            <p class="text-xs text-slate-500">Telefon modelinizi veya aradığınız ürünü yazın, hangi raf ve sırada olduğunu hemen görün.</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="shelfSearchInput" type="text" oninput="renderShelfMap()" placeholder="Örn: iPhone 15 kılıf, Type-C şarj..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div id="shelfMatchBanner" class="hidden mb-4 p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-900 flex items-center gap-2"></div>
+
+        <div id="shelfGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KAMPANYALAR -->
+    <section id="tab-campaigns" class="tab-panel hidden fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">Güncel Kampanyalar</h2>
+          <p class="text-xs text-slate-500">Kampanyalar yalnızca mağaza yöneticisi tarafından eklenebilir ve düzenlenebilir.</p>
+        </div>
+      </div>
+      <div id="campaignsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 4: MÜŞTERİ PANELİ -->
+    <section id="tab-customer" class="tab-panel hidden fade-in">
+      <!-- Not Logged In -->
+      <div id="customerLoginCard" class="glass-card p-8 max-w-md mx-auto text-center">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="user-circle" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-lg font-bold text-slate-800">Müşteri Paneli Girişi</h2>
+        <p class="text-xs text-slate-500 mt-1.5 mb-5">
+          Mağaza ziyaret tarihlerinizi ve talep ettiğiniz hizmet kayıtlarını görmek için Google hesabınızla giriş yapın.
+        </p>
+        <div class="space-y-3 text-left mb-4">
+          <input id="custLoginEmail" type="email" value="ayse.yilmaz@gmail.com" placeholder="Google e-posta adresiniz" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="custLoginName" type="text" value="Ayşe Yılmaz" placeholder="Adınız Soyadınız" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button onclick="loginCustomerGoogle()" class="w-full py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2.5 shadow-sm transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+          Google ile Giriş Yap (Önizleme)
+        </button>
+      </div>
+
+      <!-- Logged In Customer Dashboard -->
+      <div id="customerDashboard" class="hidden space-y-5">
+        <div class="glass-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-lg" id="custAvatar">AY</div>
+            <div>
+              <h2 class="text-base font-bold text-slate-800" id="custDisplayName">Ayşe Yılmaz</h2>
+              <p class="text-xs text-slate-500" id="custDisplayEmail">ayse.yilmaz@gmail.com</p>
+            </div>
+          </div>
+          <button onclick="logoutCustomer()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600">Çıkış Yap</button>
+        </div>
+
+        <div class="glass-card p-5">
+          <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-indigo-600"></i>
+            Ziyaret & Hizmet Geçmişim
+          </h3>
+          <div id="customerHistoryList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: YÖNETİCİ PANELİ -->
+    <section id="tab-admin" class="tab-panel hidden fade-in">
+      <!-- Admin PIN Gate -->
+      <div id="adminLoginCard" class="glass-card p-8 max-w-sm mx-auto text-center">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="lock" class="w-7 h-7"></i>
+        </div>
+        <h2 class="text-lg font-bold text-slate-800">Yönetici Girişi</h2>
+        <p id="adminPinHint" class="text-xs text-slate-500 mt-1 mb-4">İlk giriş PIN kodu: <strong>1234</strong></p>
+        <input id="adminPinInput" type="password" maxlength="6" placeholder="PIN Kodu" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeydown="if(event.key==='Enter') loginAdmin()" />
+        <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition">Giriş Yap</button>
+        <p id="adminPinError" class="text-xs text-rose-600 mt-2 h-4"></p>
+      </div>
+
+      <!-- Admin Content -->
+      <div id="adminDashboard" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button data-admintab="records" onclick="switchAdminTab('records')" class="admin-subtab px-4 py-2 rounded-xl text-xs font-semibold transition">Müşteri Kayıtları</button>
+            <button data-admintab="shelfEditor" onclick="switchAdminTab('shelfEditor')" class="admin-subtab px-4 py-2 rounded-xl text-xs font-semibold transition">Raf & Ürün Düzeni</button>
+            <button data-admintab="campEditor" onclick="switchAdminTab('campEditor')" class="admin-subtab px-4 py-2 rounded-xl text-xs font-semibold transition">Kampanya Yönetimi</button>
+            <button data-admintab="pinSettings" onclick="switchAdminTab('pinSettings')" class="admin-subtab px-4 py-2 rounded-xl text-xs font-semibold transition">Şifre Ayarları</button>
+          </div>
+          <button onclick="logoutAdmin()" class="text-xs text-slate-500 hover:text-slate-800 font-medium self-start sm:self-auto">Yönetici Çıkışı</button>
+        </div>
+
+        <!-- Admin Subtab 1: Customer Records -->
+        <div id="admintab-records" class="admin-panel glass-card p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h3 class="text-sm font-bold text-slate-800">Kayıtlı Müşteriler & Verilen Hizmetler</h3>
+            <div class="flex items-center gap-2">
+              <select id="adminRecordFilter" onchange="renderAdminRecords()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+                <option value="all">Tüm Hizmetler</option>
+                <option value="teknik">Teknik Servis</option>
+                <option value="aksesuar">Aksesuar</option>
+              </select>
+              <button onclick="exportRecordsCSV()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                CSV
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2.5 pr-3 font-semibold">Tarih / Saat</th>
+                  <th class="py-2.5 pr-3 font-semibold">Müşteri</th>
+                  <th class="py-2.5 pr-3 font-semibold">Hizmet</th>
+                  <th class="py-2.5 pr-3 font-semibold">Model & Detay</th>
+                  <th class="py-2.5 font-semibold text-right">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="adminRecordsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Subtab 2: Shelf Editor -->
+        <div id="admintab-shelfEditor" class="admin-panel hidden glass-card p-5 space-y-5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Yeni Raf / Ürün Ekle</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <input id="newShelfName" type="text" placeholder="Raf (Örn: A Rafı)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="newRowNum" type="text" placeholder="Sıra (Örn: 2. Sıra)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="newProdName" type="text" placeholder="Ürün Adı (Örn: MagSafe Kılıf)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="newProdModel" type="text" placeholder="Uyumlu Model (Örn: iPhone 15)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <button onclick="addShelfProduct()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Ekle
+              </button>
+            </div>
+          </div>
+          <div id="adminShelfList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Admin Subtab 3: Campaign Editor -->
+        <div id="admintab-campEditor" class="admin-panel hidden glass-card p-5 space-y-5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Yeni Kampanya Yayınla</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="newCampTitle" type="text" placeholder="Kampanya Başlığı" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="newCampBadge" type="text" placeholder="Etiket (Örn: %20 İndirim)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="newCampDate" type="text" placeholder="Geçerlilik (Örn: 31 Aralık'a kadar)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div class="mt-2.5 flex flex-col sm:flex-row gap-2.5">
+              <input id="newCampDesc" type="text" placeholder="Kampanya açıklaması..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <button onclick="addCampaign()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Yayınla
+              </button>
+            </div>
+          </div>
+          <div id="adminCampaignList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Admin Subtab 4: PIN / Password Settings -->
+        <div id="admintab-pinSettings" class="admin-panel hidden glass-card p-5 max-w-md space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i>
+              Yönetici Giriş Şifresi / PIN Değiştir
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">Bu sekme yalnızca yönetici girişi yapıldıktan sonra görüntülenir. Yeni şifreniz kaydedildiğinde bir sonraki girişte geçerli olur.</p>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-slate-600 font-medium block mb-1">Mevcut Şifre / PIN</label>
+              <input id="currentPinInput" type="password" placeholder="Mevcut PIN / şifre" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-600 font-medium block mb-1">Yeni Şifre / PIN (en az 4 karakter)</label>
+              <input id="newPinInput" type="password" placeholder="Yeni PIN / şifre" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-600 font-medium block mb-1">Yeni Şifre / PIN (Tekrar)</label>
+              <input id="confirmPinInput" type="password" placeholder="Yeni PIN / şifre tekrar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeydown="if(event.key==='Enter') updateAdminPin()" />
+            </div>
+            <button onclick="updateAdminPin()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              Şifreyi Güncelle
+            </button>
+            <p id="pinChangeMsg" class="text-xs min-h-[1rem]"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg flex items-center gap-2 fade-in">
+    <i data-lucide="check-circle" class="w-4 h-4 text-teal-400"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // ---------- STATE & DEFAULTS ----------
+    const STORAGE_KEY = 'teknodestek_app_state_v1';
+    const defaultState = {
+      records: [
+        {
+          id: 'rec-1',
+          service: 'teknik',
+          name: 'Ayşe Yılmaz',
+          phone: '0532 555 12 34',
+          email: 'ayse.yilmaz@gmail.com',
+          model: 'iPhone 13',
+          detail: 'Batarya çabuk bitiyor (%74 sağlık)',
+          timestamp: '16.12.2026 14:22',
+          consent: true,
+          whatsappSent: true
+        },
+        {
+          id: 'rec-2',
+          service: 'aksesuar',
+          name: 'Mehmet Demir',
+          phone: '0544 555 98 76',
+          email: 'mehmet.demir@gmail.com',
+          model: 'Samsung Galaxy S24',
+          detail: 'Kırılmaz cam ve şeffaf silikon kılıf',
+          shelfMatch: 'B Rafı • 1. Sıra',
+          timestamp: '17.12.2026 11:05',
+          consent: true,
+          whatsappSent: true
+        }
+      ],
+      shelves: [
+        { id: 's1', shelf: 'A Rafı', row: '1. Sıra', product: 'Silikon & MagSafe Kılıf', model: 'iPhone 14 / 15 / 16' },
+        { id: 's2', shelf: 'A Rafı', row: '2. Sıra', product: 'Hayalet & Kırılmaz Ekran Koruyucu', model: 'iPhone 13 / 14 / 15' },
+        { id: 's3', shelf: 'B Rafı', row: '1. Sıra', product: 'Şeffaf Kılıf & Kamera Lens Koruyucu', model: 'Samsung Galaxy S23 / S24' },
+        { id: 's4', shelf: 'B Rafı', row: '2. Sıra', product: 'Type-C Hızlı Şarj Başlığı & Kablo', model: 'Samsung / Xiaomi / Tüm Modeller' },
+        { id: 's5', shelf: 'C Rafı', row: '1. Sıra', product: 'Kablosuz Kulaklık & Powerbank', model: 'Evrensel / Bluetooth' },
+        { id: 's6', shelf: 'C Rafı', row: '2. Sıra', product: 'Araç İçi Telefon Tutucu & Tripod', model: 'Evrensel' }
+      ],
+      campaigns: [
+        {
+          id: 'c1',
+          title: 'Ekran Değişiminde Ücretsiz Cam Hediye',
+          badge: 'Fırsat',
+          desc: 'Teknik serviste tüm ekran değişimlerinde darbe emici nano kırılmaz cam ücretsiz uygulanır.',
+          validUntil: '31 Aralık 2026'
+        },
+        {
+          id: 'c2',
+          title: 'Kılıf + Şarj Kablosu Setinde %20 İndirim',
+          badge: '%20 İndirim',
+          desc: 'Aksesuar reyonumuzdan seçeceğiniz kılıf ve hızlı şarj kablosu birlikte %20 indirimli.',
+          validUntil: '15 Ocak 2027'
+        }
+      ],
+      currentCustomer: null,
+      adminPin: '1234',
+      adminAuthed: false
+    };
+
+    let state = loadState();
+    let voiceFlow = {
+      active: false,
+      step: null,
+      service: null,
+      data: { name: '', phone: '', email: '', model: '', detail: '', shelfMatch: '' }
+    };
+    let wakeRecognition = null;
+    let wakeActive = false;
+    let stepRecognition = null;
+    let lastShelfHighlightId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...defaultState, ...parsed, adminAuthed: false };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          records: state.records,
+          shelves: state.shelves,
+          campaigns: state.campaigns,
+          currentCustomer: state.currentCustomer,
+          adminPin: state.adminPin || '1234'
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    function formatNowTR() {
+      const d = new Date();
+      return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
+             d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function speakText(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'tr-TR';
+          u.rate = 1.0;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    // ---------- NAVIGATION ----------
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition ' +
+          (active ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100');
+      });
+      if (tab === 'shelves') renderShelfMap();
+      if (tab === 'campaigns') renderCampaigns();
+      if (tab === 'customer') renderCustomerPanel();
+      if (tab === 'admin') renderAdminPanel();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchAdminTab(sub) {
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('admintab-' + sub).classList.remove('hidden');
+      document.querySelectorAll('.admin-subtab').forEach(btn => {
+        const active = btn.dataset.admintab === sub;
+        btn.className = 'admin-subtab px-4 py-2 rounded-xl text-xs font-semibold transition ' +
+          (active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+      });
+      if (sub === 'records') renderAdminRecords();
+      if (sub === 'shelfEditor') renderAdminShelves();
+      if (sub === 'campEditor') renderAdminCampaigns();
+      if (sub === 'pinSettings') {
+        ['currentPinInput','newPinInput','confirmPinInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        const msg = document.getElementById('pinChangeMsg');
+        if (msg) msg.textContent = '';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- WAKE WORD LISTENER ----------
+    function toggleWakeWord() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Tarayıcınız sesli tanımayı desteklemiyor. Başlat butonunu kullanın.');
+        return;
+      }
+      if (wakeActive) {
+        wakeActive = false;
+        if (wakeRecognition) wakeRecognition.stop();
+        document.getElementById('wakeWordLabel').textContent = 'Sesli Tetikleyici: Kapalı';
+        document.getElementById('wakeWordBtn').classList.remove('bg-teal-50', 'border-teal-300', 'text-teal-800');
+        showToast('Sesli tetikleyici kapatıldı.');
+        return;
+      }
+      wakeRecognition = new SR();
+      wakeRecognition.lang = 'tr-TR';
+      wakeRecognition.continuous = true;
+      wakeRecognition.interimResults = true;
+      wakeRecognition.onresult = (e) => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const transcript = e.results[i][0].transcript.toLowerCase();
+          if (transcript.includes('müşteri kayıt paneli') || transcript.includes('musteri kayit paneli')) {
+            switchTab('kiosk');
+            if (!voiceFlow.active) startVoiceRegistration();
+            break;
+          }
+        }
+      };
+      wakeRecognition.onend = () => {
+        if (wakeActive) {
+          try { wakeRecognition.start(); } catch (err) {}
+        }
+      };
+      try {
+        wakeRecognition.start();
+        wakeActive = true;
+        document.getElementById('wakeWordLabel').textContent = 'Dinleniyor: "Müşteri kayıt paneli"';
+        document.getElementById('wakeWordBtn').classList.add('bg-teal-50', 'border-teal-300', 'text-teal-800');
+        showToast('“Müşteri kayıt paneli” komutu bekleniyor...');
+      } catch (err) {
+        showToast('Mikrofon izni alınamadı.');
+      }
+    }
+
+    // ---------- VOICE REGISTRATION FLOW ----------
+    function addChatBubble(sender, text) {
+      const log = document.getElementById('chatLog');
+      const wrap = document.createElement('div');
+      wrap.className = 'flex ' + (sender === 'bot' ? 'justify-start' : 'justify-end');
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble ' + (sender === 'bot'
+        ? 'bg-white border border-slate-200 text-slate-800 shadow-sm'
+        : 'bg-teal-600 text-white shadow-sm');
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function setQuickReplies(items) {
+      const box = document.getElementById('quickReplies');
+      box.innerHTML = '';
+      items.forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-300 hover:border-teal-500 hover:text-teal-700 text-slate-700 transition';
+        b.textContent = item.label;
+        b.onclick = () => processDialogAnswer(item.value);
+        box.appendChild(b);
+      });
+    }
+
+    function startVoiceRegistration(preselectedService) {
+      voiceFlow = {
+        active: true,
+        step: 'service',
+        service: null,
+        data: { name: '', phone: '', email: '', model: '', detail: '', shelfMatch: '' }
+      };
+      document.getElementById('kioskIdle').classList.add('hidden');
+      document.getElementById('kioskDialog').classList.remove('hidden');
+      document.getElementById('postSaveCard').classList.add('hidden');
+      document.getElementById('approvalBanner').classList.add('hidden');
+      document.getElementById('chatLog').innerHTML = '';
+      updateFormInputs();
+
+      const greeting = 'Hoş geldiniz. Teknik Servis için mi yoksa Aksesuar ve diğer ihtiyaçlarınız için mi mağazamıza geldiniz?';
+      addChatBubble('bot', greeting);
+      speakText(greeting);
+      setQuickReplies([
+        { label: 'Teknik Servis', value: 'Teknik Servis' },
+        { label: 'Aksesuar ve diğer ihtiyaçlar', value: 'Aksesuar' }
+      ]);
+      document.getElementById('liveTimestamp').textContent = formatNowTR();
+      if (preselectedService) {
+        setTimeout(() => processDialogAnswer(preselectedService === 'teknik' ? 'Teknik Servis' : 'Aksesuar'), 350);
+      }
+    }
+
+    function resetVoiceFlow() {
+      voiceFlow = { active: false, step: null, service: null, data: { name: '', phone: '', email: '', model: '', detail: '', shelfMatch: '' } };
+      document.getElementById('kioskIdle').classList.remove('hidden');
+      document.getElementById('kioskDialog').classList.add('hidden');
+      document.getElementById('postSaveCard').classList.add('hidden');
+      document.getElementById('approvalBanner').classList.add('hidden');
+      document.getElementById('formBadge').textContent = 'Bekleniyor';
+      document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium';
+      updateFormInputs();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function listenForCurrentStep() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Tarayıcınız sesli tanımayı desteklemiyor. Yazarak devam edebilirsiniz.');
+        return;
+      }
+      if (stepRecognition) try { stepRecognition.stop(); } catch (e) {}
+      stepRecognition = new SR();
+      stepRecognition.lang = 'tr-TR';
+      stepRecognition.interimResults = false;
+      const statusEl = document.getElementById('micStatus');
+      statusEl.textContent = 'Dinleniyor... Lütfen konuşun.';
+      stepRecognition.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        statusEl.textContent = '';
+        processDialogAnswer(text);
+      };
+      stepRecognition.onerror = () => {
+        statusEl.textContent = 'Ses algılanamadı, tekrar deneyin veya yazın.';
+      };
+      stepRecognition.onend = () => {
+        if (statusEl.textContent.startsWith('Dinleniyor')) statusEl.textContent = '';
+      };
+      try { stepRecognition.start(); } catch (e) {}
+    }
+
+    function submitDialogInput() {
+      const input = document.getElementById('dialogTextInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      processDialogAnswer(val);
+    }
+
+    function askBot(text, quick = []) {
+      addChatBubble('bot', text);
+      speakText(text);
+      setQuickReplies(quick);
+    }
+
+    function processDialogAnswer(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+      addChatBubble('user', text);
+      const lower = text.toLowerCase();
+
+      if (voiceFlow.step === 'service') {
+        if (lower.includes('teknik') || lower.includes('tamir') || lower.includes('servis') || lower.includes('arıza')) {
+          voiceFlow.service = 'teknik';
+          document.getElementById('formBadge').textContent = 'Teknik Servis Formu';
+          document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium';
+          document.getElementById('fDetailLabel').textContent = 'Cep Telefonu Sorunu';
+          voiceFlow.step = 'name';
+          askBot('Anlaşıldı, Teknik Servis formunuzu açtım. Adınız ve soyadınız nedir?', [
+            { label: 'Ayşe Yılmaz', value: 'Ayşe Yılmaz' },
+            { label: 'Kerem Kaya', value: 'Kerem Kaya' }
+          ]);
+        } else {
+          voiceFlow.service = 'aksesuar';
+          document.getElementById('formBadge').textContent = 'Aksesuar Formu';
+          document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-medium';
+          document.getElementById('fDetailLabel').textContent = 'İhtiyaç Duyulan Ürün';
+          voiceFlow.step = 'name';
+          askBot('Memnuniyetle, Aksesuar ve ürün talebi formunuzu açtım. Adınız ve soyadınız nedir?', [
+            { label: 'Zeynep Arslan', value: 'Zeynep Arslan' },
+            { label: 'Mehmet Demir', value: 'Mehmet Demir' }
+          ]);
+        }
+        updateFormInputs();
+        return;
+      }
+
+      if (voiceFlow.step === 'name') {
+        voiceFlow.data.name = text;
+        voiceFlow.step = 'phone';
+        updateFormInputs();
+        askBot(`Teşekkürler ${text}. Cep telefonu numaranızı söyler misiniz?`, [
+          { label: '0532 555 44 33', value: '0532 555 44 33' }
+        ]);
+        return;
+      }
+
+      if (voiceFlow.step === 'phone') {
+        voiceFlow.data.phone = text;
+        voiceFlow.step = 'email';
+        updateFormInputs();
+        askBot('E-posta adresiniz nedir?', [
+          { label: 'musteri@gmail.com', value: 'musteri@gmail.com' },
+          { label: 'ayse.yilmaz@gmail.com', value: 'ayse.yilmaz@gmail.com' }
+        ]);
+        return;
+      }
+
+      if (voiceFlow.step === 'email') {
+        voiceFlow.data.email = text;
+        voiceFlow.step = 'model';
+        updateFormInputs();
+        askBot('Cep telefonu modeliniz nedir?', [
+          { label: 'iPhone 15 Pro', value: 'iPhone 15 Pro' },
+          { label: 'Samsung Galaxy S24', value: 'Samsung Galaxy S24' }
+        ]);
+        return;
+      }
+
+      if (voiceFlow.step === 'model') {
+        voiceFlow.data.model = text;
+        voiceFlow.step = 'detail';
+        updateFormInputs();
+        if (voiceFlow.service === 'teknik') {
+          askBot('Cep telefonunuzla ilgili hangi sorunu yaşıyorsunuz?', [
+            { label: 'Ekran kırıldı', value: 'Ekran kırıldı, dokunmatik basmıyor' },
+            { label: 'Batarya çabuk bitiyor', value: 'Batarya çabuk bitiyor ve ısınıyor' }
+          ]);
+        } else {
+          askBot('Hangi ürün veya aksesuara ihtiyacınız var?', [
+            { label: 'MagSafe Kılıf', value: 'MagSafe Kılıf' },
+            { label: 'Type-C Hızlı Şarj', value: 'Type-C Hızlı Şarj Başlığı' },
+            { label: 'Kırılmaz Cam', value: 'Kırılmaz Ekran Koruyucu' }
+          ]);
+        }
+        return;
+      }
+
+      if (voiceFlow.step === 'detail') {
+        voiceFlow.data.detail = text;
+        if (voiceFlow.service === 'aksesuar') {
+          const match = findBestShelfMatch(voiceFlow.data.model + ' ' + text);
+          if (match) {
+            voiceFlow.data.shelfMatch = `${match.shelf} • ${match.row}`;
+            lastShelfHighlightId = match.id;
+            askBot(`Aradığınız ürün (${match.product}) mağazamızın ${match.shelf}, ${match.row} bölümünde yer alıyor. Şimdi sağdaki bilgilerinizi kontrol edip doğruysa “onaylıyorum” demeniz yeterli.`, [
+              { label: 'Onaylıyorum', value: 'onaylıyorum' },
+              { label: 'Rafı Göster', value: 'rafı göster' }
+            ]);
+          } else {
+            voiceFlow.data.shelfMatch = 'Yetkiliye yönlendirildi';
+            askBot('Bu ürünü doğrudan raflarımızda eşleştiremedim, mağaza yetkilimiz yardımcı olacak. Bilgilerinizi kontrol edip doğruysa “onaylıyorum” deyin.', [
+              { label: 'Onaylıyorum', value: 'onaylıyorum' }
+            ]);
+          }
+        } else {
+          askBot('Bilgilerinizi sağdaki forma işledim. Kontrol edip kaydetmek ve WhatsApp bilgilendirmesi için lütfen “onaylıyorum” deyin.', [
+            { label: 'Onaylıyorum', value: 'onaylıyorum' }
+          ]);
+        }
+        voiceFlow.step = 'confirm';
+        document.getElementById('approvalBanner').classList.remove('hidden');
+        updateFormInputs();
+        return;
+      }
+
+      if (voiceFlow.step === 'confirm') {
+        if (lower.includes('onaylıyorum') || lower.includes('onayliyorum') || lower === 'onay') {
+          confirmAndSaveCustomer();
+        } else if (lower.includes('raf')) {
+          document.getElementById('shelfSearchInput').value = voiceFlow.data.detail;
+          switchTab('shelves');
+        } else {
+          askBot('Kaydı tamamlamak için lütfen “onaylıyorum” deyin veya sağdaki onay butonuna dokunun.', [
+            { label: 'Onaylıyorum', value: 'onaylıyorum' }
+          ]);
+        }
+      }
+    }
+
+    function syncFormFromInputs() {
+      voiceFlow.data.name = document.getElementById('fName').value.trim();
+      voiceFlow.data.phone = document.getElementById('fPhone').value.trim();
+      voiceFlow.data.email = document.getElementById('fEmail').value.trim();
+      voiceFlow.data.model = document.getElementById('fModel').value.trim();
+      voiceFlow.data.detail = document.getElementById('fDetail').value.trim();
+    }
+
+    function updateFormInputs() {
+      document.getElementById('fService').value = voiceFlow.service === 'teknik'
+        ? 'Teknik Servis'
+        : (voiceFlow.service === 'aksesuar' ? 'Aksesuar ve Diğer' : '');
+      document.getElementById('fName').value = voiceFlow.data.name || '';
+      document.getElementById('fPhone').value = voiceFlow.data.phone || '';
+      document.getElementById('fEmail').value = voiceFlow.data.email || '';
+      document.getElementById('fModel').value = voiceFlow.data.model || '';
+      document.getElementById('fDetail').value = voiceFlow.data.detail || '';
+      document.getElementById('liveTimestamp').textContent = formatNowTR();
+    }
+
+    function findBestShelfMatch(query) {
+      const q = query.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+      let best = null;
+      let bestScore = 0;
+      state.shelves.forEach(s => {
+        const hay = (s.product + ' ' + s.model + ' ' + s.shelf).toLowerCase();
+        let score = 0;
+        q.forEach(tok => { if (hay.includes(tok)) score += 1; });
+        if (score > bestScore) { bestScore = score; best = s; }
+      });
+      return best;
+    }
+
+    function cleanWhatsAppPhone(phone) {
+      let digits = (phone || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '90' + digits.slice(1);
+      if (digits.length === 10) digits = '90' + digits;
+      return digits;
+    }
+
+    function downloadVCard(rec) {
+      const vcf = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `FN:${rec.name}`,
+        `TEL;TYPE=CELL:${rec.phone}`,
+        `EMAIL;TYPE=INTERNET:${rec.email}`,
+        `NOTE:Hizmet: ${rec.service === 'teknik' ? 'Teknik Servis' : 'Aksesuar'} | Model: ${rec.model} | Tarih: ${rec.timestamp}`,
+        'END:VCARD'
+      ].join('\r\n');
+      const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(rec.name || 'musteri').replace(/\s+/g, '_')}.vcf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Rehber kartı (.vcf) indirildi.');
+    }
+
+    function confirmAndSaveCustomer() {
+      syncFormFromInputs();
+      if (!voiceFlow.data.name || !voiceFlow.data.phone) {
+        showToast('Lütfen en az Ad Soyad ve Cep Telefonu bilgilerini girin.');
+        return;
+      }
+      const ts = formatNowTR();
+      const rec = {
+        id: 'rec-' + Date.now(),
+        service: voiceFlow.service || 'teknik',
+        name: voiceFlow.data.name,
+        phone: voiceFlow.data.phone,
+        email: voiceFlow.data.email,
+        model: voiceFlow.data.model,
+        detail: voiceFlow.data.detail,
+        shelfMatch: voiceFlow.data.shelfMatch || '',
+        timestamp: ts,
+        consent: true,
+        whatsappSent: true
+      };
+      state.records.unshift(rec);
+      saveState();
+
+      document.getElementById('approvalBanner').classList.add('hidden');
+      document.getElementById('formBadge').textContent = 'Kaydedildi';
+      document.getElementById('formBadge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 font-medium';
+      setQuickReplies([]);
+
+      const waPhone = cleanWhatsAppPhone(rec.phone);
+      const welcomeMsg = `Merhaba ${rec.name}, mağazamıza hoş geldiniz! ${ts} tarihinde kaydınız alınmıştır.\n\nBilgileriniz:\n• Hizmet: ${rec.service === 'teknik' ? 'Teknik Servis' : 'Aksesuar'}\n• Model: ${rec.model}\n• E-posta: ${rec.email}\n\nKişisel verilerinizin kaydedilmesi ve bilgilendirme amaçlı WhatsApp mesajı gönderilmesi onayınızla işlenmiştir.`;
+      let followMsg = '';
+      if (rec.service === 'teknik') {
+        followMsg = `Teknik Servis Bildirimi (${rec.model}):\nBildirdiğiniz sorun: "${rec.detail}"\nYaklaşık tamir süresi ve tamir ücreti konusunda mağaza yetkilimiz kısa süre içinde sizinle iletişime geçecektir.`;
+      } else if (rec.shelfMatch) {
+        followMsg = `Ürün Konum Bilgilendirmesi:\n"${rec.detail}" için önerilen raf: ${rec.shelfMatch}`;
+      }
+
+      const fullMsg = followMsg ? (welcomeMsg + '\n\n---\n' + followMsg) : welcomeMsg;
+      const waLink = `https://wa.me/${waPhone}?text=${encodeURIComponent(fullMsg)}`;
+
+      const postCard = document.getElementById('postSaveCard');
+      postCard.classList.remove('hidden');
+      document.getElementById('postSaveDetails').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-white border border-teal-100">
+          <div class="font-semibold text-slate-800 mb-1">1. Rehber & E-posta Kişisi</div>
+          <p class="text-slate-600 mb-2">Android rehberi ve Google Kişiler için hazır vCard dosyası oluşturuldu.</p>
+          <button id="dlVcfBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-medium text-[11px] flex items-center gap-1.5">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> .VCF Rehber Kartını İndir
+          </button>
+        </div>
+        <div class="p-2.5 rounded-lg bg-white border border-teal-100">
+          <div class="font-semibold text-slate-800 mb-1">2. WhatsApp Business Mesajı Hazır</div>
+          <pre class="whitespace-pre-wrap font-sans text-[11px] text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-200 max-h-36 overflow-y-auto">${fullMsg.replace(/</g,'&lt;')}</pre>
+          <a href="${waLink}" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-[11px]">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Business ile Aç
+          </a>
+        </div>
+      `;
+      document.getElementById('dlVcfBtn').onclick = () => downloadVCard(rec);
+      if (window.lucide) lucide.createIcons();
+
+      askBot('Kaydınız başarıyla tamamlandı! Rehber kartınız ve WhatsApp Business bilgilendirme mesajınız hazırlandı.');
+      showToast('Müşteri kaydı başarıyla kaydedildi.');
+    }
+
+    // ---------- SHELF MAP ----------
+    function renderShelfMap() {
+      const q = (document.getElementById('shelfSearchInput').value || '').trim().toLowerCase();
+      const grid = document.getElementById('shelfGrid');
+      const banner = document.getElementById('shelfMatchBanner');
+      grid.innerHTML = '';
+
+      let matchedCount = 0;
+      const firstMatches = [];
+
+      state.shelves.forEach(item => {
+        const hay = `${item.shelf} ${item.row} ${item.product} ${item.model}`.toLowerCase();
+        const isMatch = q ? q.split(/\s+/).some(t => t.length > 1 && hay.includes(t)) : (item.id === lastShelfHighlightId);
+        if (isMatch && q) { matchedCount++; firstMatches.push(`${item.shelf} • ${item.row}`); }
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border-2 transition bg-white ' + (isMatch ? 'shelf-highlight' : 'border-slate-200 hover:border-slate-300');
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">${item.shelf}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700">${item.row}</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-800">${item.product}</h3>
+          <p class="text-xs text-slate-500 mt-1">Uyumlu: ${item.model}</p>
+        `;
+        grid.appendChild(card);
+      });
+
+      if (q && matchedCount > 0) {
+        banner.classList.remove('hidden');
+        banner.innerHTML = `<i data-lucide="map-pin" class="w-4 h-4 text-teal-600 shrink-0"></i><span><strong>${matchedCount} konum bulundu:</strong> ${firstMatches.join(' | ')}</span>`;
+      } else if (q && matchedCount === 0) {
+        banner.classList.remove('hidden');
+        banner.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0"></i><span>Aradığınız ürün raflarda bulunamadı. Mağaza yetkilisine danışabilirsiniz.</span>`;
+      } else {
+        banner.classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- CAMPAIGNS ----------
+    function renderCampaigns() {
+      const box = document.getElementById('campaignsList');
+      box.innerHTML = '';
+      if (state.campaigns.length === 0) {
+        box.innerHTML = '<div class="col-span-full text-center text-sm text-slate-500 py-8">Henüz aktif kampanya bulunmuyor.</div>';
+        return;
+      }
+      state.campaigns.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'glass-card p-5 flex flex-col justify-between';
+        el.innerHTML = `
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 mb-2.5">${c.badge}</span>
+            <h3 class="text-base font-bold text-slate-800 mb-1.5">${c.title}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">${c.desc}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            Son Geçerlilik: ${c.validUntil}
+          </div>
+        `;
+        box.appendChild(el);
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- CUSTOMER PANEL ----------
+    function loginCustomerGoogle() {
+      const email = document.getElementById('custLoginEmail').value.trim();
+      const name = document.getElementById('custLoginName').value.trim() || 'Müşteri';
+      if (!email) { showToast('Lütfen e-posta adresinizi girin.'); return; }
+      state.currentCustomer = { name, email };
+      saveState();
+      renderCustomerPanel();
+      showToast('Google hesabıyla giriş yapıldı (önizleme).');
+    }
+
+    function logoutCustomer() {
+      state.currentCustomer = null;
+      saveState();
+      renderCustomerPanel();
+    }
+
+    function renderCustomerPanel() {
+      const chip = document.getElementById('userChip');
+      if (!state.currentCustomer) {
+        chip.classList.add('hidden');
+        document.getElementById('customerLoginCard').classList.remove('hidden');
+        document.getElementById('customerDashboard').classList.add('hidden');
+        return;
+      }
+      chip.classList.remove('hidden');
+      chip.classList.add('flex');
+      document.getElementById('userChipName').textContent = state.currentCustomer.name;
+
+      document.getElementById('customerLoginCard').classList.add('hidden');
+      document.getElementById('customerDashboard').classList.remove('hidden');
+      document.getElementById('custDisplayName').textContent = state.currentCustomer.name;
+      document.getElementById('custDisplayEmail').textContent = state.currentCustomer.email;
+      const initials = state.currentCustomer.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+      document.getElementById('custAvatar').textContent = initials;
+
+      const list = document.getElementById('customerHistoryList');
+      const mine = state.records.filter(r => r.email.toLowerCase() === state.currentCustomer.email.toLowerCase() || r.name.toLowerCase() === state.currentCustomer.name.toLowerCase());
+      list.innerHTML = '';
+      if (mine.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Bu hesaba ait mağaza ziyaret kaydı henüz bulunmuyor.</p>';
+        return;
+      }
+      mine.forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+        div.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.service==='teknik'?'bg-amber-100 text-amber-800':'bg-indigo-100 text-indigo-800'}">${r.service==='teknik'?'Teknik Servis':'Aksesuar'}</span>
+              <span class="text-xs font-semibold text-slate-800">${r.model}</span>
+            </div>
+            <p class="text-xs text-slate-600">${r.detail}${r.shelfMatch ? ` (${r.shelfMatch})` : ''}</p>
+          </div>
+          <div class="text-[11px] font-medium text-slate-500 shrink-0">${r.timestamp}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    // ---------- ADMIN PANEL ----------
+    function loginAdmin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      const activePin = state.adminPin || '1234';
+      if (pin === activePin) {
+        state.adminAuthed = true;
+        document.getElementById('adminPinError').textContent = '';
+        renderAdminPanel();
+      } else {
+        document.getElementById('adminPinError').textContent = 'Hatalı şifre / PIN kodu.';
+      }
+    }
+
+    function updateAdminPin() {
+      const cur = document.getElementById('currentPinInput').value.trim();
+      const next = document.getElementById('newPinInput').value.trim();
+      const conf = document.getElementById('confirmPinInput').value.trim();
+      const msg = document.getElementById('pinChangeMsg');
+      const activePin = state.adminPin || '1234';
+
+      if (cur !== activePin) {
+        msg.className = 'text-xs text-rose-600 font-medium';
+        msg.textContent = 'Mevcut şifre / PIN hatalı.';
+        return;
+      }
+      if (next.length < 4) {
+        msg.className = 'text-xs text-rose-600 font-medium';
+        msg.textContent = 'Yeni şifre / PIN en az 4 karakter olmalıdır.';
+        return;
+      }
+      if (next !== conf) {
+        msg.className = 'text-xs text-rose-600 font-medium';
+        msg.textContent = 'Yeni şifre alanları birbiriyle eşleşmiyor.';
+        return;
+      }
+      state.adminPin = next;
+      saveState();
+      ['currentPinInput','newPinInput','confirmPinInput'].forEach(id => document.getElementById(id).value = '');
+      msg.className = 'text-xs text-teal-700 font-medium';
+      msg.textContent = 'Yönetici şifreniz başarıyla güncellendi.';
+      const hint = document.getElementById('adminPinHint');
+      if (hint) hint.textContent = 'Özel yönetici şifrenizi girin.';
+      showToast('Yönetici şifresi güncellendi.');
+    }
+
+    function logoutAdmin() {
+      state.adminAuthed = false;
+      document.getElementById('adminPinInput').value = '';
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      const hint = document.getElementById('adminPinHint');
+      if (hint) {
+        hint.innerHTML = (state.adminPin && state.adminPin !== '1234')
+          ? 'Özel yönetici şifrenizi girin.'
+          : 'İlk giriş PIN kodu: <strong>1234</strong>';
+      }
+      if (!state.adminAuthed) {
+        document.getElementById('adminLoginCard').classList.remove('hidden');
+        document.getElementById('adminDashboard').classList.add('hidden');
+        return;
+      }
+      document.getElementById('adminLoginCard').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      switchAdminTab('records');
+    }
+
+    function renderAdminRecords() {
+      const filter = document.getElementById('adminRecordFilter').value;
+      const body = document.getElementById('adminRecordsBody');
+      body.innerHTML = '';
+      const filtered = state.records.filter(r => filter === 'all' || r.service === filter);
+      filtered.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="py-3 pr-3 text-slate-600 whitespace-nowrap">${r.timestamp}</td>
+          <td class="py-3 pr-3">
+            <div class="font-semibold text-slate-800">${r.name}</div>
+            <div class="text-[11px] text-slate-500">${r.phone}</div>
+          </td>
+          <td class="py-3 pr-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.service==='teknik'?'bg-amber-100 text-amber-800':'bg-indigo-100 text-indigo-800'}">${r.service==='teknik'?'Teknik Servis':'Aksesuar'}</span>
+          </td>
+          <td class="py-3 pr-3">
+            <div class="font-medium text-slate-700">${r.model}</div>
+            <div class="text-[11px] text-slate-500">${r.detail}</div>
+          </td>
+          <td class="py-3 text-right whitespace-nowrap">
+            <button data-vcf="${r.id}" class="text-teal-700 hover:underline font-medium mr-2">vCard</button>
+            <button data-del="${r.id}" class="text-rose-600 hover:underline font-medium">Sil</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+      body.querySelectorAll('[data-vcf]').forEach(btn => {
+        btn.onclick = () => {
+          const rec = state.records.find(x => x.id === btn.dataset.vcf);
+          if (rec) downloadVCard(rec);
+        };
+      });
+      body.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => {
+          state.records = state.records.filter(x => x.id !== btn.dataset.del);
+          saveState();
+          renderAdminRecords();
+          showToast('Kayıt silindi.');
+        };
+      });
+    }
+
+    function exportRecordsCSV() {
+      const header = ['Tarih/Saat','Ad Soyad','Telefon','E-posta','Hizmet','Model','Detay'].join(',');
+      const rows = state.records.map(r => [r.timestamp, r.name, r.phone, r.email, r.service, r.model, r.detail].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','));
+      const csv = '\uFEFF' + [header, ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'musteri_kayitlari.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV dosyası indirildi.');
+    }
+
+    function addShelfProduct() {
+      const shelf = document.getElementById('newShelfName').value.trim();
+      const row = document.getElementById('newRowNum').value.trim();
+      const product = document.getElementById('newProdName').value.trim();
+      const model = document.getElementById('newProdModel').value.trim();
+      if (!shelf || !row || !product) { showToast('Raf, sıra ve ürün adı zorunludur.'); return; }
+      state.shelves.push({ id: 's-' + Date.now(), shelf, row, product, model: model || 'Evrensel' });
+      saveState();
+      ['newShelfName','newRowNum','newProdName','newProdModel'].forEach(id => document.getElementById(id).value = '');
+      renderAdminShelves();
+      showToast('Raf ürünü eklendi.');
+    }
+
+    function renderAdminShelves() {
+      const box = document.getElementById('adminShelfList');
+      box.innerHTML = '';
+      state.shelves.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-2';
+        div.innerHTML = `
+          <div>
+            <div class="text-[11px] font-bold text-indigo-700">${s.shelf} • ${s.row}</div>
+            <div class="text-xs font-semibold text-slate-800 mt-0.5">${s.product}</div>
+            <div class="text-[11px] text-slate-500">${s.model}</div>
+          </div>
+          <button data-delshelf="${s.id}" class="text-rose-600 hover:bg-rose-50 p-1 rounded-lg">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        `;
+        box.appendChild(div);
+      });
+      box.querySelectorAll('[data-delshelf]').forEach(btn => {
+        btn.onclick = () => {
+          state.shelves = state.shelves.filter(x => x.id !== btn.dataset.delshelf);
+          saveState();
+          renderAdminShelves();
+          showToast('Raf ürünü kaldırıldı.');
+        };
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function addCampaign() {
+      const title = document.getElementById('newCampTitle').value.trim();
+      const badge = document.getElementById('newCampBadge').value.trim() || 'Kampanya';
+      const validUntil = document.getElementById('newCampDate').value.trim() || 'Sınırlı Süre';
+      const desc = document.getElementById('newCampDesc').value.trim();
+      if (!title || !desc) { showToast('Başlık ve açıklama girin.'); return; }
+      state.campaigns.unshift({ id: 'c-' + Date.now(), title, badge, validUntil, desc });
+      saveState();
+      ['newCampTitle','newCampBadge','newCampDate','newCampDesc'].forEach(id => document.getElementById(id).value = '');
+      renderAdminCampaigns();
+      showToast('Kampanya yayınlandı.');
+    }
+
+    function renderAdminCampaigns() {
+      const box = document.getElementById('adminCampaignList');
+      box.innerHTML = '';
+      state.campaigns.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3';
+        div.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">${c.badge}</span>
+              <span class="text-xs font-bold text-slate-800">${c.title}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">${c.desc} (${c.validUntil})</p>
+          </div>
+          <button data-delcamp="${c.id}" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg shrink-0">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        `;
+        box.appendChild(div);
+      });
+      box.querySelectorAll('[data-delcamp]').forEach(btn => {
+        btn.onclick = () => {
+          state.campaigns = state.campaigns.filter(x => x.id !== btn.dataset.delcamp);
+          saveState();
+          renderAdminCampaigns();
+          showToast('Kampanya silindi.');
+        };
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- INIT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('liveTimestamp').textContent = formatNowTR();
+      switchTab('kiosk');
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

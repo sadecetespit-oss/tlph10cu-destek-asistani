@@ -1,0 +1,8 @@
+{
+  "appId": "com.tlph10cu.destekasistani",
+  "appName": "Tlph10cu Destek Asistanı",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
